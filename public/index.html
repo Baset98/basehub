@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base Score Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{--card:#0b1220;--muted:#94a3b8;--accent:#3b82f6}
+        html,body{height:100%}
+        body { background: linear-gradient(180deg,#071430 0%, #071b2a 60%); color: #e6eef8; font-family: 'Inter', system-ui, -apple-system, Tahoma, sans-serif; }
+        .glow { box-shadow: 0 8px 30px rgba(59,130,246,0.15); }
+        .glass { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(6px); }
+        .muted { color: var(--muted); }
+        .accent { color: var(--accent); }
+        input:focus, select:focus, button:focus { outline: none; box-shadow: 0 6px 20px rgba(59,130,246,0.12); }
+        .card-border { border: 1px solid rgba(255,255,255,0.04); }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen p-6">
+
+    <header class="w-full max-w-4xl mx-auto py-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg"> 
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L20 7v6c0 5-4 9-8 9s-8-4-8-9V7l8-5z" fill="white" opacity="0.95"/></svg>
+            </div>
+            <div>
+                <div class="text-lg font-semibold">Base Score Hub</div>
+                <div class="text-xs muted">Wallet scoring · Transfer analytics</div>
+            </div>
+        </div>
+        <div class="text-sm muted">Local server · <span class="font-medium">localhost:3000</span></div>
+    </header>
+
+    <main class="w-full max-w-4xl mx-auto mt-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-[var(--card)] glass card-border p-6 rounded-2xl shadow-2xl">
+        <h2 class="text-2xl font-bold accent mb-4">Analyze Wallet</h2>
+        
+        <div class="mb-4">
+            <label class="block muted mb-2 text-sm">Wallet address</label>
+            <input type="text" id="walletAddress" placeholder="0x..." 
+                class="w-full p-3 rounded-lg bg-transparent border border-white/6 text-white placeholder:text-slate-400 transition">
+        </div>
+
+        <div class="mb-6">
+            <label class="block muted mb-2 text-sm">Select network</label>
+            <select id="networkSelect" class="w-full p-3 rounded-lg bg-transparent border border-white/6 text-white transition">
+                <option value="base">Base Mainnet</option>
+                <option value="ethereum">Ethereum Mainnet</option>
+            </select>
+        </div>
+
+        <button onclick="checkScore()" 
+            class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-indigo-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-lg">
+            Calculate score 🚀
+        </button>
+
+        <!-- بخش نمایش نتایج -->
+        <div id="resultBox" class="hidden mt-8 space-y-4 animate-pulse">
+            <div class="flex items-center justify-between text-xs text-gray-400">
+                <span>Selected network: <span id="displayNetwork" class="text-blue-300 font-bold">-</span></span>
+                <span>Native symbol: <span id="nativeSymbolLabel" class="text-green-400 font-mono">ETH</span></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-2">
+                <div class="p-4 rounded-lg text-center bg-white/3">
+                    <p class="muted text-xs">Balance (<span id="balanceSymbol">ETH</span>)</p>
+                    <p id="displayBalance" class="text-2xl font-semibold text-green-300">0.00</p>
+                </div>
+                <div class="p-4 rounded-lg text-center bg-white/3">
+                    <p class="muted text-xs">Transactions</p>
+                    <p id="displayTx" class="text-2xl font-semibold text-amber-300">0</p>
+                </div>
+            </div>
+
+            <div class="mt-4 p-5 rounded-xl text-center bg-gradient-to-r from-[#07192b]/40 to-[#07192b]/30 border border-indigo-600/10 glow">
+                <p class="muted text-sm mb-1">Total score</p>
+                <p id="displayScore" class="text-4xl font-extrabold tracking-tight text-white">0</p>
+                <p id="displayRank" class="text-md mt-2 muted font-semibold">---</p>
+            </div>
+
+            <!-- analytics section - expanded beautiful layout -->
+            <div id="analysisBox" class="mt-6 hidden space-y-5">
+                <p id="analysisNote" class="text-xs muted text-center hidden"></p>
+                
+                <!-- Section 1: Overview -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">📊 Overview</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-2">
+                            <p class="text-xs muted">Total Transfers</p>
+                            <p id="a_tx_count" class="text-lg font-semibold text-white">-</p>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs muted">Active Days</p>
+                            <p id="a_active_days" class="text-lg font-semibold text-white">-</p>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs muted">Duration</p>
+                            <p id="a_duration_days" class="text-lg font-semibold text-blue-300">-</p>
+                        </div>
+                        <div class="p-2">
+                            <p class="text-xs muted">Avg Tx/Day</p>
+                            <p id="a_avg_tx_per_day" class="text-lg font-semibold text-amber-300">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Flow & Volume -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">💰 Flow & Volume</h3>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <p class="text-xs muted">Inbound</p>
+                            <div class="flex gap-2">
+                                <p id="a_inbound_count" class="text-sm font-mono text-green-300">-</p>
+                                <p id="a_total_in_eth" class="text-sm font-mono text-green-300">-</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-xs muted">Outbound</p>
+                            <div class="flex gap-2">
+                                <p id="a_outbound_count" class="text-sm font-mono text-red-300">-</p>
+                                <p id="a_total_out_eth" class="text-sm font-mono text-red-300">-</p>
+                            </div>
+                        </div>
+                        <div class="border-t border-white/6 pt-2 flex justify-between items-center">
+                            <p class="text-xs muted font-semibold">Net Flow</p>
+                            <p id="a_net_flow" class="text-sm font-semibold font-mono text-white">-</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <p class="text-xs muted">Avg Value</p>
+                            <p id="a_avg_tx_value_eth" class="text-sm font-mono text-yellow-300">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Transfer Types -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">🔄 Transfer Types</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="text-center">
+                            <p class="text-xs muted">Native</p>
+                            <p id="a_external_transfers" class="text-lg font-semibold text-white">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xs muted">ERC20</p>
+                            <p id="a_erc20_transfers" class="text-lg font-semibold text-teal-300">-</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-xs muted">NFT</p>
+                            <p id="a_nft_transfers" class="text-lg font-semibold text-pink-300">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Contracts & Counterparties -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">🤝 Counterparties & Contracts</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <p class="text-xs muted">Unique Partners</p>
+                            <p id="a_unique_counterparties" class="text-lg font-semibold text-blue-200">-</p>
+                        </div>
+                        <div>
+                            <p class="text-xs muted">Unique Contracts</p>
+                            <p id="a_unique_contracts" class="text-lg font-semibold text-purple-300">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Timeline -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">📅 Timeline</h3>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs muted">First Activity</p>
+                            <p id="a_first_tx" class="text-xs font-mono text-gray-200 break-all">-</p>
+                        </div>
+                        <div>
+                            <p class="text-xs muted">Last Activity</p>
+                            <p id="a_last_tx" class="text-xs font-mono text-gray-200 break-all">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 6: Top Counterparties -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">⭐ Top Counterparties</h3>
+                    <pre id="a_top_counterparties" class="font-mono text-xs text-gray-200 bg-white/3 p-3 rounded border border-white/6 overflow-x-auto">-</pre>
+                </div>
+
+                <!-- Section 7: Largest Transfers -->
+                <div class="bg-white/3 card-border p-4 rounded-xl">
+                    <h3 class="text-sm font-semibold accent mb-3">🚀 Largest Native Transfers</h3>
+                    <pre id="a_largest_native" class="font-mono text-xs text-gray-200 bg-white/3 p-3 rounded border border-white/6 overflow-x-auto">-</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- right column: optional info, small credits -->
+    <aside class="hidden md:block bg-[var(--card)] glass card-border p-6 rounded-2xl">
+        <h3 class="text-lg font-semibold accent mb-3">Quick Tips</h3>
+        <ul class="text-sm muted list-disc list-inside space-y-2">
+            <li>Set <span class="font-mono">ALCHEMY_API_KEY</span> to personalize requests.</li>
+            <li>The analysis uses the latest transfers from Alchemy (up to 1000).</li>
+            <li>Large negative net flow indicates more outgoing ETH than incoming.</li>
+        </ul>
+        <div class="mt-6 text-xs muted">Made with ❤️ — Local demo</div>
+    </aside>
+    </div>
+    </main>
+
+    <script>
+        async function checkScore() {
+            console.log('checkScore called');
+            const address = document.getElementById('walletAddress').value.trim();
+            const network = document.getElementById('networkSelect').value;
+            console.log('Address:', address, 'Network:', network);
+            
+            const resultBox = document.getElementById('resultBox');
+            const analysisBox = document.getElementById('analysisBox');
+            const analysisNote = document.getElementById('analysisNote');
+            
+            if(address.length < 10) {
+                alert("Please enter a valid wallet address (at least 10 characters).");
+                return;
+            }
+
+            // Show loading state
+            console.log('Showing result box...');
+            resultBox.classList.remove('hidden');
+            resultBox.classList.add('animate-pulse');
+
+            try {
+                console.log('Fetching /api/score...');
+                const response = await fetch('/api/score', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address, network })
+                });
+
+                console.log('Response status:', response.status);
+                const data = await response.json();
+                console.log('Response data:', data);
+
+                if(data.error) {
+                    alert("Error: " + data.error);
+                    resultBox.classList.add('hidden');
+                    return;
+                }
+
+                // Display main summary
+                const symbol = data.nativeSymbol || 'ETH';
+                console.log('Setting display values...');
+                document.getElementById('displayNetwork').innerText = data.networkLabel || network;
+                document.getElementById('nativeSymbolLabel').innerText = symbol;
+                document.getElementById('balanceSymbol').innerText = symbol;
+
+                document.getElementById('displayBalance').innerText = data.balance;
+                document.getElementById('displayTx').innerText = data.txCount;
+                document.getElementById('displayScore').innerText = data.score;
+                document.getElementById('displayRank').innerText = data.rank;
+                
+                // Display detailed analysis if present
+                if (data.analysis) {
+                    console.log('Showing analysis...');
+                    analysisBox.classList.remove('hidden');
+                    analysisNote.classList.remove('hidden');
+                    analysisNote.innerText = `Analytics sourced from the latest 1000 transfers on ${data.networkLabel || ''} via Alchemy.`;
+                    
+                    const a = data.analysis;
+                    const setText = (id, value) => {
+                        const el = document.getElementById(id);
+                        if (!el) {
+                            console.warn(`Element ${id} not found`);
+                            return;
+                        }
+                        el.innerText = (value === null || value === undefined || value === '') ? '-' : value;
+                    };
+
+                    setText('a_tx_count', a.tx_count);
+                    setText('a_active_days', a.active_days);
+                    setText('a_inbound_count', `${a.inbound_count}x`);
+                    setText('a_outbound_count', `${a.outbound_count}x`);
+                    setText('a_total_in_eth', `${a.total_in_eth} ${symbol}`);
+                    setText('a_total_out_eth', `${a.total_out_eth} ${symbol}`);
+                    setText('a_avg_tx_value_eth', `${a.avg_tx_value_eth} ${symbol}`);
+                    setText('a_unique_counterparties', a.unique_counterparties);
+                    setText('a_unique_contracts', a.unique_contracts);
+                    setText('a_erc20_transfers', a.erc20_transfers);
+                    setText('a_nft_transfers', a.nft_transfers);
+                    setText('a_external_transfers', a.external_transfers);
+                    setText('a_first_tx', a.first_tx ? new Date(a.first_tx).toLocaleString() : '-');
+                    setText('a_last_tx', a.last_tx ? new Date(a.last_tx).toLocaleString() : '-');
+                    setText('a_net_flow', `${a.net_flow_eth} ${symbol}`);
+                    setText('a_duration_days', `${a.duration_days} days`);
+                    setText('a_avg_tx_per_day', `${a.avg_tx_per_day} tx`);
+
+                    // Format top counterparties
+                    const topEl = document.getElementById('a_top_counterparties');
+                    if (topEl && Array.isArray(a.top_counterparties) && a.top_counterparties.length) {
+                        topEl.innerText = a.top_counterparties
+                            .map(t => `${t.address.slice(0, 10)}...${t.address.slice(-8)} — ${t.count} txs`)
+                            .join('\n');
+                    }
+
+                    // Format largest transfers
+                    const largeEl = document.getElementById('a_largest_native');
+                    if (largeEl && Array.isArray(a.largest_native_transfers) && a.largest_native_transfers.length) {
+                        largeEl.innerText = a.largest_native_transfers
+                            .map(t => `${t.value} ${symbol} (${t.direction}) — ${t.timestamp ? new Date(t.timestamp).toLocaleDateString() : '-'}`)
+                            .join('\n');
+                    }
+
+                    console.log('Analysis displayed successfully');
+                } else {
+                    console.log('No analysis data');
+                    analysisBox.classList.add('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Server error: " + error.message);
+                resultBox.classList.add('hidden');
+            } finally {
+                resultBox.classList.remove('animate-pulse');
+                console.log('checkScore completed');
+            }
+        }
+    </script>
+</body>
+</html>
+
+
