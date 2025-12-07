@@ -302,12 +302,17 @@ app.post('/api/score', async (req, res) => {
     }
 });
 
-app.listen(PORT, 'localhost', () => {
-    console.log(`✅ Server started successfully on port ${PORT}!`);
+const server = app.listen(PORT, () => {
+    const addr = server.address();
+    const host = addr && addr.address ? addr.address : '0.0.0.0';
+    const port = addr && addr.port ? addr.port : PORT;
+    console.log(`✅ Server started successfully on ${host}:${port}!`);
     console.log(`🌐 Your app is ready! Visit:`);
-    console.log(`   http://localhost:${PORT}`);
+    const visitHost = (host === '::' || host === '0.0.0.0') ? 'localhost' : host;
+    console.log(`   http://${visitHost}:${port}`);
     console.log(`\nTo stop the server, press Ctrl+C.`);
-}).on('error', (err) => {
+});
+server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
         console.error(`❌ Port ${PORT} is already in use!`);
         console.error('Please close the other application using this port.');

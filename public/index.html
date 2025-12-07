@@ -9,56 +9,66 @@
     <style>
         :root{--card:#0b1220;--muted:#94a3b8;--accent:#3b82f6}
         html,body{height:100%}
-        body { background: linear-gradient(180deg,#071430 0%, #071b2a 60%); color: #e6eef8; font-family: 'Inter', system-ui, -apple-system, Tahoma, sans-serif; }
-        .glow { box-shadow: 0 8px 30px rgba(59,130,246,0.15); }
-        .glass { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); backdrop-filter: blur(6px); }
-        .muted { color: var(--muted); }
+        /* Larger, more natural base typography and spacing */
+        body { background: linear-gradient(180deg,#071430 0%, #071b2a 60%); color: #e6eef8; font-family: 'Inter', system-ui, -apple-system, Tahoma, sans-serif; font-size:18px; line-height:1.6 }
+        .glow { box-shadow: 0 10px 40px rgba(59,130,246,0.16); }
+        .glass { background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+        .muted { color: var(--muted); font-size:0.95rem }
         .accent { color: var(--accent); }
-        input:focus, select:focus, button:focus { outline: none; box-shadow: 0 6px 20px rgba(59,130,246,0.12); }
+        input:focus, select:focus, button:focus { outline: none; box-shadow: 0 8px 28px rgba(59,130,246,0.14); }
         .card-border { border: 1px solid rgba(255,255,255,0.04); }
+        .max-w-4xl { max-width: 1000px; }
+        h2.text-2xl { font-size: 2.25rem; letter-spacing: -0.5px; }
+        .text-lg { font-size: 1.125rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-4xl { font-size: 2.25rem; }
+        input, select { font-size: 1.125rem; padding: 1rem; }
+        button { font-size: 1.15rem; padding-top: 1rem; padding-bottom: 1rem }
+        /* center the main card visually */
+        .glass { padding: 1.25rem }
     </style>
 </head>
 <body class="flex flex-col items-center justify-start min-h-screen p-6">
 
-    <header class="w-full max-w-4xl mx-auto py-6 flex items-center justify-between">
+    <header class="w-full max-w-4xl mx-auto py-6 flex items-center justify-center">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg"> 
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L20 7v6c0 5-4 9-8 9s-8-4-8-9V7l8-5z" fill="white" opacity="0.95"/></svg>
             </div>
-            <div>
+            <div class="text-center">
                 <div class="text-lg font-semibold">Base Score Hub</div>
                 <div class="text-xs muted">Wallet scoring · Transfer analytics</div>
             </div>
         </div>
-        <div class="text-sm muted">Local server · <span class="font-medium">localhost:3000</span></div>
     </header>
 
     <main class="w-full max-w-4xl mx-auto mt-4">
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div class="bg-[var(--card)] glass card-border p-6 rounded-2xl shadow-2xl">
-        <h2 class="text-2xl font-bold accent mb-4">Analyze Wallet</h2>
+    <div class="grid grid-cols-1 md:grid-cols-1 gap-6 justify-items-center">
+    <div class="bg-[var(--card)] glass card-border p-8 rounded-2xl shadow-2xl text-center w-full max-w-xl mx-auto">
+        <h2 class="text-2xl font-bold accent mb-4 text-center">Analyze Wallet</h2>
         
         <div class="mb-4">
-            <label class="block muted mb-2 text-sm">Wallet address</label>
+            <label class="block muted mb-2 text-sm text-center">Wallet address</label>
             <input type="text" id="walletAddress" placeholder="0x..." 
-                class="w-full p-3 rounded-lg bg-transparent border border-white/6 text-white placeholder:text-slate-400 transition">
+                class="w-full p-5 rounded-xl bg-transparent border border-white/6 text-white placeholder:text-slate-400 transition text-center text-xl" />
         </div>
 
         <div class="mb-6">
-            <label class="block muted mb-2 text-sm">Select network</label>
-            <select id="networkSelect" class="w-full p-3 rounded-lg bg-transparent border border-white/6 text-white transition">
+            <label class="block muted mb-2 text-sm text-center">Select network</label>
+            <select id="networkSelect" aria-label="Select network" class="w-full p-5 rounded-lg bg-transparent border border-white/6 text-white transition text-center text-xl">
                 <option value="base">Base Mainnet</option>
                 <option value="ethereum">Ethereum Mainnet</option>
             </select>
         </div>
 
         <button onclick="checkScore()" 
-            class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-indigo-600 hover:to-blue-600 text-white font-semibold py-3 rounded-lg transition duration-300 shadow-lg">
+            class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-indigo-600 hover:to-blue-600 text-white font-semibold py-5 rounded-xl transition duration-300 shadow-lg text-xl">
             Calculate score 🚀
         </button>
 
         <!-- بخش نمایش نتایج -->
-        <div id="resultBox" class="hidden mt-8 space-y-4 animate-pulse">
+        <div id="resultBox" class="hidden mt-8 animate-pulse">
+            <div class="w-full max-w-xl mx-auto space-y-4">
             <div class="flex items-center justify-between text-xs text-gray-400">
                 <span>Selected network: <span id="displayNetwork" class="text-blue-300 font-bold">-</span></span>
                 <span>Native symbol: <span id="nativeSymbolLabel" class="text-green-400 font-mono">ETH</span></span>
@@ -75,9 +85,9 @@
                 </div>
             </div>
 
-            <div class="mt-4 p-5 rounded-xl text-center bg-gradient-to-r from-[#07192b]/40 to-[#07192b]/30 border border-indigo-600/10 glow">
+            <div class="mt-4 p-6 rounded-xl text-center bg-gradient-to-r from-[#07192b]/40 to-[#07192b]/30 border border-indigo-600/10 glow">
                 <p class="muted text-sm mb-1">Total score</p>
-                <p id="displayScore" class="text-4xl font-extrabold tracking-tight text-white">0</p>
+                <p id="displayScore" class="text-5xl font-extrabold tracking-tight text-white">0</p>
                 <p id="displayRank" class="text-md mt-2 muted font-semibold">---</p>
             </div>
 
@@ -201,16 +211,6 @@
         </div>
     </div>
 
-    <!-- right column: optional info, small credits -->
-    <aside class="hidden md:block bg-[var(--card)] glass card-border p-6 rounded-2xl">
-        <h3 class="text-lg font-semibold accent mb-3">Quick Tips</h3>
-        <ul class="text-sm muted list-disc list-inside space-y-2">
-            <li>Set <span class="font-mono">ALCHEMY_API_KEY</span> to personalize requests.</li>
-            <li>The analysis uses the latest transfers from Alchemy (up to 1000).</li>
-            <li>Large negative net flow indicates more outgoing ETH than incoming.</li>
-        </ul>
-        <div class="mt-6 text-xs muted">Made with ❤️ — Local demo</div>
-    </aside>
     </div>
     </main>
 
